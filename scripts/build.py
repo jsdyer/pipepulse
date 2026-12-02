@@ -9,6 +9,7 @@ import tempfile
 from urllib.parse import urlsplit
 
 from search_metadata import add_search_metadata
+from study import render_study
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -17,7 +18,7 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 def metadata(root=ROOT):
     tool = json.loads((root / "tool.json").read_text(encoding="utf-8"))
     required = {"id", "title", "description", "category", "tags", "icon", "url", "source", "hosting", "access", "data_info"}
-    if not isinstance(tool, dict) or set(tool) != required:
+    if not isinstance(tool, dict) or not required <= set(tool) <= required | {"use_cases"}:
         raise ValueError("tool.json has missing or unknown fields")
     for key in required - {"tags", "data_info"}:
         if not isinstance(tool[key], str) or not tool[key].strip():
@@ -65,7 +66,7 @@ def read_common_pages(root):
     return entries
 
 
-def render_page(page, tool, asset_prefix):
+def render_page(page, tool, asset_prefix, datasets=()):
     page = page.replace("{{ASSET_PREFIX}}", asset_prefix)
     for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
         placeholder = "{{" + token + "}}"
@@ -89,7 +90,7 @@ def render_page(page, tool, asset_prefix):
         page = page.replace(placeholder, markup if on_coolcode else "")
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+    return add_search_metadata(page, tool, category="EducationalApplication", datasets=datasets)
 
 
 def build(root=ROOT):
@@ -111,7 +112,13 @@ def build(root=ROOT):
         if common and marker not in page:
             raise ValueError("Add the common-use-links marker to the main page")
         page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
-        index.write_text(render_page(page, tool, "./"), encoding="utf-8")
+        entry = json.loads((stage / "data/index.json").read_text())["captures"][0]
+        datasets = [{"@type":"Dataset", "@id":source["url"], "name":source["name"] + " monthly oil throughput and capacity",
+                     "creator":{"@type":"Organization","name":"Canada Energy Regulator"},
+                     "temporalCoverage":source["firstMonth"] + "/" + source["lastMonth"],
+                     "distribution":{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":source["url"]}}
+                    for source in entry["sources"]]
+        index.write_text(render_page(page, tool, "./", datasets), encoding="utf-8")
         for entry in common:
             directory = stage / entry["slug"]
             if directory.exists():
@@ -122,8 +129,16 @@ def build(root=ROOT):
                 raise ValueError("Common-use HTML must not be a symlink")
             preset = dict(tool, title=entry["title"], description=entry["description"],
                           url=f'{tool["url"]}{entry["slug"]}/')
-            body = render_page(definition.read_text(encoding="utf-8"), preset, "../")
+            template = definition.read_text(encoding="utf-8")
+            if "<!-- study-table -->" in template:
+                template = template.replace("<!-- study-table -->", render_study(stage))
+            body = render_page(template, preset, "../", datasets if entry["slug"] != "trans-mountain-deliveries" else [d for d in datasets if "/trans-mountain-" in d["@id"]])
             (directory / "index.html").write_text(body, encoding="utf-8")
+        root_url = "https://coolcode.ca" + tool["url"]
+        routes = [root_url, *(root_url + entry["slug"] + "/" for entry in common)]
+        (stage / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+            "".join("<url><loc>" + escape(url) + "</loc></url>" for url in routes) + "</urlset>\n")
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

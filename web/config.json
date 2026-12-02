@@ -1,0 +1,9 @@
+{
+  "sources": [
+    {"id":"trans-mountain","slug":"trans-mountain","name":"Trans Mountain","products":["domestic heavy","domestic light","refined petroleum products"],"utilizationPoints":[]},
+    {"id":"keystone","slug":"keystone","name":"Keystone","products":["domestic heavy","domestic light"],"utilizationPoints":["International boundary at or near Haskett, Manitoba"]}
+  ],
+  "defaultPoints":["trans-mountain:Burnaby","trans-mountain:Westridge"],
+  "study":{"month":"2026-09","source":"trans-mountain","points":["Burnaby","Sumas","Westridge"]},
+  "historyLimit":8
+}

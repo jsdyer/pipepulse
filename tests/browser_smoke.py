@@ -1,74 +1,87 @@
-"""Exercise the built starter at a project subpath in Chromium."""
+"""Browser regression checks on the real saved data and a project subpath."""
+import csv
+import gzip
+import io
+import json
+import os
+import tempfile
+import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import shutil
-import tempfile
-import sys
-import threading
-from playwright.sync_api import sync_playwright
+from shutil import copytree
+from playwright.sync_api import sync_playwright, expect
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from build import build
+ROOT=Path(__file__).resolve().parents[1]
 
 
-class QuietHandler(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*args):
         pass
 
 
 def main():
-    screenshots = ROOT / "browser-checks"
-    screenshots.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory() as temporary:
-        shutil.copytree(ROOT / "dist", Path(temporary) / "example-tool")
-        example = Path(temporary) / "preset-fixture"
-        example.mkdir()
-        shutil.copytree(ROOT / "web", example / "web")
-        shutil.copytree(ROOT / "examples/common-pages", example / "common-pages")
-        for name in ("tool.json", "README.md"):
-            shutil.copyfile(ROOT / name, example / name)
-        build(example)
-        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=temporary))
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+    index=json.loads((ROOT/"dist/data/index.json").read_text())
+    latest=index["captures"][0]
+    with gzip.open(ROOT/"dist/data"/latest["file"],"rt") as stream:
+        data=json.load(stream)
+    rows=[dict(zip(data["fields"],r)) for r in data["rows"]]
+    with tempfile.TemporaryDirectory() as temp:
+        copytree(ROOT/"dist",Path(temp)/"example")
+        server=ThreadingHTTPServer(("127.0.0.1",0),partial(Quiet,directory=temp))
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        base=f'http://127.0.0.1:{server.server_port}/example/'
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
-                page = browser.new_page(viewport={"width": 1280, "height": 1000})
-                errors = []
-                page.on("pageerror", lambda error: errors.append(str(error)))
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").input_value() == "Halifax\nLangley\nHalifax\nVancouver"
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert "1 duplicate removed" in page.locator("#status").inner_text()
-                page.locator("#input").fill('<img src=x onerror="alert(1)">\n<img src=x onerror="alert(1)">')
-                assert page.locator("#output").input_value() == '<img src=x onerror="alert(1)">'
-                assert page.locator("img").count() == 0
-                page.locator("#clear").click()
-                assert page.locator("#output").input_value() == ""
-                assert "Paste one item per line" in page.locator("#status").inner_text()
-                page.locator("#sample").click()
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
-                page.set_viewport_size({"width": 390, "height": 844})
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").bounding_box()["y"] < 844
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-                page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
-                page.goto(f"http://127.0.0.1:{server.server_port}/preset-fixture/dist/remove-duplicate-cities/")
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.locator("#input").fill("Surrey\nSurrey\nOttawa")
-                assert page.locator("#output").input_value() == "Surrey\nOttawa"
-                page.get_by_role("button", name="Restore example").click()
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                assert not errors, errors
+                browser=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+                page=browser.new_page(viewport={"width":375,"height":820})
+                errors=[]
+                page.on("pageerror",lambda err:errors.append(str(err)))
+                page.goto(base)
+                expect(page.locator("#records tr").first).to_be_visible()
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                for field,value in [("left","trans-mountain:Sumas"),("right","trans-mountain:Westridge"),("product","refined petroleum products")]:
+                    page.locator("#"+field).select_option(value)
+                for id in ["from","to"]:
+                    page.locator("#"+id).fill("2026-09")
+                page.get_by_role("button",name="Compare",exact=True).click()
+                expect(page.locator("#records tr")).to_have_count(2)
+                selected=[r for r in rows if r["month"]=="2026-09" and r["source"]=="trans-mountain" and r["point"] in ["Sumas","Westridge"] and r["product"]=="refined petroleum products"]
+                for i,name in enumerate(["Sumas","Westridge"]):
+                    matching=[r for r in selected if r["point"]==name]
+                    cell=page.locator("#records tr").nth(i).locator("td").nth(2)
+                    if not matching:expect(cell).to_have_text("—")
+                    else:assert abs(float(cell.inner_text().replace(",",""))-matching[0]["throughput"])<.006
+                with page.expect_download() as event:page.locator("#download").click()
+                exported=list(csv.DictReader(io.StringIO(Path(event.value.path()).read_text())))
+                assert len(exported)==len(selected)
+                share=page.locator("#share").get_attribute("href")
+                page.goto(base+share[2:])
+                expect(page.locator("#product")).to_have_value("refined petroleum products")
+                expect(page.locator("#records tr")).to_have_count(2)
+                page.locator("#right").select_option("trans-mountain:Sumas")
+                page.get_by_role("button",name="Compare",exact=True).click()
+                expect(page.locator("#status")).to_contain_text("different reporting points")
+                expect(page.locator("#result")).to_be_hidden()
+                page.goto(base)
+                expect(page.locator("#records tr").first).to_be_visible()
+                pics=ROOT/"browser-checks";pics.mkdir(exist_ok=True)
+                page.screenshot(path=str(pics/"mobile.png"))
+                page.set_viewport_size({"width":1250,"height":900})
+                page.screenshot(path=str(pics/"desktop.png"))
+                with browser.new_context(java_script_enabled=False,viewport={"width":360,"height":800}) as context:
+                    plain=context.new_page()
+                    plain.goto(base+"trans-mountain-deliveries/")
+                    expect(plain.locator("tbody tr")).to_have_count(3)
+                    expect(plain.locator("body")).to_contain_text("Monthly average throughput")
+                    assert latest["capturedAt"][:10] in plain.locator("body").inner_text()
+                    assert plain.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                    assert plain.locator('link[rel=canonical]').get_attribute("href")=="https://coolcode.ca/pipepulse/trans-mountain-deliveries/"
+                assert not errors,errors
                 browser.close()
-            print("Browser checks passed: project subpath, sample, clear, safe text and mobile layout")
+            print("Browser checks passed: real retained rows, missing values, zero, export, shared link, mobile and no-JavaScript study.")
         finally:
             server.shutdown()
 
 
-if __name__ == "__main__":
-    main()
+if __name__=="__main__":main()

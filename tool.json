@@ -1,16 +1,29 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "pipepulse",
+  "title": "Pipe Pulse",
+  "description": "Compare monthly Canadian oil pipeline throughput, product mix and reported capacity for Trans Mountain and Keystone.",
+  "category": "explorers",
+  "tags": [
+    "pipelines",
+    "energy",
+    "oil",
+    "Canada",
+    "historical data"
+  ],
+  "icon": "activity",
+  "url": "/pipepulse/",
+  "source": "https://github.com/jsdyer/pipepulse",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
-  }
+    "mode": "snapshot",
+    "detail": "Historical Canada Energy Regulator oil pipeline CSVs report monthly flows by point and product and capacity at specific scopes.",
+    "cadence": "Weekly"
+  },
+  "use_cases": [
+    {
+      "title": "Compare Trans Mountain deliveries by product in September 2026",
+      "path": "trans-mountain-deliveries/"
+    }
+  ]
 }

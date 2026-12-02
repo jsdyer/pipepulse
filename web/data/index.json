@@ -1,0 +1,46 @@
+{
+  "checkedAt": "2026-12-02T06:53:47Z",
+  "captures": [
+    {
+      "id": "b590712031d3ccc42966958f",
+      "capturedAt": "2026-12-02T06:53:47Z",
+      "file": "captures/b590712031d3ccc42966958f.json.gz",
+      "sources": [
+        {
+          "id": "trans-mountain",
+          "slug": "trans-mountain",
+          "name": "Trans Mountain",
+          "products": [
+            "domestic heavy",
+            "domestic light",
+            "refined petroleum products"
+          ],
+          "utilizationPoints": [],
+          "url": "https://www.cer-rec.gc.ca/open/energy/throughput-capacity/trans-mountain-throughput-and-capacity.csv",
+          "sha256": "a735c7abda5c9b9c0879cf8efdb8b29b444301473343f3b4c4c7861b78da8e0a",
+          "firstMonth": "2006-01",
+          "lastMonth": "2026-09",
+          "rowCount": 2466
+        },
+        {
+          "id": "keystone",
+          "slug": "keystone",
+          "name": "Keystone",
+          "products": [
+            "domestic heavy",
+            "domestic light"
+          ],
+          "utilizationPoints": [
+            "International boundary at or near Haskett, Manitoba"
+          ],
+          "url": "https://www.cer-rec.gc.ca/open/energy/throughput-capacity/keystone-throughput-and-capacity.csv",
+          "sha256": "cfdcb92df62b4da431b79d19caaf33e70cdb184a2a907863ca11f43402f39b95",
+          "firstMonth": "2010-07",
+          "lastMonth": "2026-09",
+          "rowCount": 531
+        }
+      ],
+      "rowCount": 2997
+    }
+  ]
+}
