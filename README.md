@@ -30,6 +30,8 @@ The initial two-source capture covers January 2006 through September 2026 for Tr
 
 Edit `web/config.json`. A source needs a unique ID, display name and a slug that resolves to an official CER oil pipeline CSV in the same directory and schema. For example, the separately catalogued `trans-northern` file can be added as a source after verifying its units and categories. Start with empty `products` and `utilizationPoints` until the appropriate total and capacity scope are verified. The selectors discover every point and product actually present in an edition. Update `defaultPoints` to change the starting comparison. Keep the study’s fixed September 2026 month in agreement with its text and metadata when editing it.
 
+The build reads the latest capture for each dataset’s dates and download URL. Before adding an entry to `VERIFIED_RESOURCES` in `scripts/build.py`, match the exact CSV URL and check its licence in the [federal catalogue](https://open.canada.ca/data/en/dataset/dc343c43-a592-4a27-8ee7-c77df56afb34). The build omits the licence from structured data for unverified files.
+
 Run `python3 scripts/refresh.py` to download all configured CSVs. If any file is invalid, the published index remains intact. Each changed collection of files and source settings receives a SHA-keyed gzip JSON file with the source URLs, raw CSV SHA-256 digests, coverage and numeric fields. An unchanged source check updates only the check timestamp. The site retains eight editions by default; the `historyLimit` accepts 2–100. Older snapshots remain in Git history. Missing rows and additional products from a different capture stay specific to their edition.
 
 ## Test, publish and refresh

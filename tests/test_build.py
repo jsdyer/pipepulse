@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from build import ROOT, build, metadata
+from build import ROOT, build, dataset, metadata
 
 
 class BuildTests(unittest.TestCase):
@@ -87,6 +87,33 @@ class BuildTests(unittest.TestCase):
         (self.root / "web/data").mkdir(exist_ok=True)
         with self.assertRaisesRegex(ValueError, "collides"):
             build(self.root)
+
+    def test_dataset_terms_and_sources_follow_the_page(self):
+        shutil.copytree(ROOT / "common-pages", self.root / "common-pages")
+        build(self.root)
+        for path in ("", "trans-mountain-deliveries"):
+            page = (self.root / "dist" / path / "index.html").read_text()
+            block = re.search(r'<script type="application/ld\+json">(.*?)</script>', page).group(1)
+            items = [x for x in json.loads(block)["@graph"] if x["@type"] == "Dataset"]
+            self.assertTrue(any("Trans Mountain" in item["name"] for item in items))
+            if path:
+                self.assertEqual(len(items), 1)
+            else:
+                self.assertTrue(any("Keystone" in item["name"] for item in items))
+            for item in items:
+                self.assertIn('href="' + item["distribution"]["contentUrl"] + '"', page)
+                self.assertGreater(len(item["description"]), 50)
+                if "Trans Mountain" in item["name"] or "Keystone" in item["name"]:
+                    self.assertEqual(item["license"], "https://open.canada.ca/en/open-government-licence-canada")
+                    self.assertIn('href="' + item["license"] + '"', page)
+                    self.assertIn('href="' + item["isPartOf"]["@id"] + '"', page)
+
+    def test_new_file_requires_separate_licence_verification(self):
+        item = dataset(dict(url="https://example.org/other.csv", name="Keystone",
+                            firstMonth="2019-02", lastMonth="2024-10"))
+        self.assertNotIn("license", item)
+        self.assertNotIn("isPartOf", item)
+        self.assertIn("2019-02 through 2024-10", item["description"])
 
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")

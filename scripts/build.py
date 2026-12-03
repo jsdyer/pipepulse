@@ -15,6 +15,37 @@ ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
+# Only attach the catalogue licence to CSV resources verified in that record.
+CER_RECORD = "https://open.canada.ca/data/en/dataset/dc343c43-a592-4a27-8ee7-c77df56afb34"
+CER_LICENSE = "https://open.canada.ca/en/open-government-licence-canada"
+CER_CSV = "https://www.cer-rec.gc.ca/open/energy/throughput-capacity/"
+VERIFIED_RESOURCES = {
+    CER_CSV + "trans-mountain-throughput-and-capacity.csv":
+        "Monthly Trans Mountain deliveries by product and reporting point. "
+        "The Canada Energy Regulator reports available capacity separately for the system.",
+    CER_CSV + "keystone-throughput-and-capacity.csv":
+        "Monthly Keystone oil throughput by product and reporting point. "
+        "The Canada Energy Regulator reports available capacity for the combined flow at Haskett.",
+}
+
+
+def dataset(source):
+    url = source["url"]
+    name = source["name"]
+    first, last = source["firstMonth"], source["lastMonth"]
+    description = VERIFIED_RESOURCES.get(url, f"Monthly oil throughput and reported capacity for {name}.")
+    item = {
+        "@type": "Dataset", "@id": url, "name": name + " monthly oil throughput and capacity",
+        "description": f"{description} The saved data cover {first} through {last}.",
+        "creator": {"@type": "Organization", "name": "Canada Energy Regulator"},
+        "temporalCoverage": first + "/" + last,
+        "distribution": {"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": url},
+    }
+    if url in VERIFIED_RESOURCES:
+        item.update(license=CER_LICENSE, isPartOf={"@id": CER_RECORD})
+    return item
+
+
 def metadata(root=ROOT):
     tool = json.loads((root / "tool.json").read_text(encoding="utf-8"))
     required = {"id", "title", "description", "category", "tags", "icon", "url", "source", "hosting", "access", "data_info"}
@@ -113,11 +144,13 @@ def build(root=ROOT):
             raise ValueError("Add the common-use-links marker to the main page")
         page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
         entry = json.loads((stage / "data/index.json").read_text())["captures"][0]
-        datasets = [{"@type":"Dataset", "@id":source["url"], "name":source["name"] + " monthly oil throughput and capacity",
-                     "creator":{"@type":"Organization","name":"Canada Energy Regulator"},
-                     "temporalCoverage":source["firstMonth"] + "/" + source["lastMonth"],
-                     "distribution":{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":source["url"]}}
-                    for source in entry["sources"]]
+        datasets = [dataset(source) for source in entry["sources"]]
+        # Keep the latest source links available before the snapshot selector loads.
+        files = "".join(
+            f'<li><a href="{escape(item["@id"])}">{escape(item["name"])} (CSV)</a> '
+            f'{escape(item["description"])}</li>' for item in datasets
+        )
+        page = page.replace("<!-- latest-source-files -->", files)
         index.write_text(render_page(page, tool, "./", datasets), encoding="utf-8")
         for entry in common:
             directory = stage / entry["slug"]
