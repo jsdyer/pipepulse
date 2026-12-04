@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 from search_metadata import add_search_metadata
 from study import render_study
+from oil_exports import render_exports, teaser
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -143,6 +144,8 @@ def build(root=ROOT):
         if common and marker not in page:
             raise ValueError("Add the common-use-links marker to the main page")
         page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
+        rail = any(item["slug"] == "oil-by-rail" for item in common)
+        page = page.replace("<!-- rail-teaser -->", teaser(stage) if rail else "")
         entry = json.loads((stage / "data/index.json").read_text())["captures"][0]
         datasets = [dataset(source) for source in entry["sources"]]
         # Keep the latest source links available before the snapshot selector loads.
@@ -165,7 +168,14 @@ def build(root=ROOT):
             template = definition.read_text(encoding="utf-8")
             if "<!-- study-table -->" in template:
                 template = template.replace("<!-- study-table -->", render_study(stage))
-            body = render_page(template, preset, "../", datasets if entry["slug"] != "trans-mountain-deliveries" else [d for d in datasets if "/trans-mountain-" in d["@id"]])
+            about = datasets
+            if entry["slug"] == "trans-mountain-deliveries":
+                about = [d for d in datasets if "/trans-mountain-" in d["@id"]]
+            elif entry["slug"] == "oil-by-rail":
+                for name, markup in render_exports(stage).items():
+                    template = template.replace(f"<!-- {name} -->", markup)
+                about = [d for d in datasets if "/keystone-" in d["@id"]]
+            body = render_page(template, preset, "../", about)
             (directory / "index.html").write_text(body, encoding="utf-8")
         root_url = "https://coolcode.ca" + tool["url"]
         routes = [root_url, *(root_url + entry["slug"] + "/" for entry in common)]

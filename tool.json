@@ -1,14 +1,19 @@
 {
   "id": "pipepulse",
   "title": "Pipe Pulse",
-  "description": "Compare monthly Canadian oil pipeline throughput, product mix and reported capacity for Trans Mountain and Keystone.",
+  "description": "See how Canadian crude oil leaves by pipeline, rail and ship. Compare monthly Trans Mountain and Keystone flows, products and capacity.",
   "category": "explorers",
   "tags": [
     "pipelines",
     "energy",
     "oil",
     "Canada",
-    "historical data"
+    "historical data",
+    "crude oil exports",
+    "oil by rail",
+    "marine exports",
+    "Keystone",
+    "Trans Mountain"
   ],
   "icon": "activity",
   "url": "/pipepulse/",
@@ -17,10 +22,14 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Historical Canada Energy Regulator oil pipeline CSVs report monthly flows by point and product and capacity at specific scopes.",
+    "detail": "Weekly checks cover CER pipeline CSVs. Selected national export shares and September rail figures come from separately dated CER publications.",
     "cadence": "Weekly"
   },
   "use_cases": [
+    {
+      "title": "Compare Canadian crude oil exports by pipeline, rail and ship",
+      "path": "oil-by-rail/"
+    },
     {
       "title": "Compare Trans Mountain deliveries by product in September 2026",
       "path": "trans-mountain-deliveries/"

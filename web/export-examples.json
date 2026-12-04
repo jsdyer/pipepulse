@@ -1,0 +1,32 @@
+{
+  "reviewed": "2026-12-04",
+  "sources": {
+    "system": {
+      "label": "Canada’s Pipeline System 2026, crude oil, figure 5 and text alternative",
+      "url": "https://www.cer-rec.gc.ca/en/data-analysis/facilities-we-regulate/canadas-pipeline-system/2026/crude-oil/"
+    },
+    "trade": {
+      "label": "2024 annual crude oil trade summary, figure 2 and accompanying text",
+      "url": "https://cer-rec.gc.ca/en/data-analysis/energy-markets/market-snapshots/2025/market-snapshot-annual-trade-summary-crude-oil.html"
+    },
+    "rail": {
+      "label": "Canadian crude oil exports by rail, September rows, November 20, 2026 edition",
+      "url": "https://www.cer-rec.gc.ca/en/data-analysis/energy-commodities/crude-oil-petroleum-products/statistics/canadian-crude-oil-exports-rail-monthly-data.html"
+    }
+  },
+  "shares": [
+    {"year": 2021, "pipeline": 89, "marine": 7, "rail": 4, "source": "system"},
+    {"year": 2024, "pipeline": 89, "marine": 9, "rail": 2, "source": "trade"},
+    {"year": 2025, "pipeline": 85, "marine": 13, "rail": 2, "source": "system"}
+  ],
+  "septemberRail": [
+    {"year": 2019, "m3PerDay": 50787, "barrelsPerDay": 319594},
+    {"year": 2020, "m3PerDay": 11865, "barrelsPerDay": 74667},
+    {"year": 2021, "m3PerDay": 26242, "barrelsPerDay": 165136},
+    {"year": 2022, "m3PerDay": 20191, "barrelsPerDay": 127060},
+    {"year": 2023, "m3PerDay": 16374, "barrelsPerDay": 103041},
+    {"year": 2024, "m3PerDay": 13645, "barrelsPerDay": 85867},
+    {"year": 2025, "m3PerDay": 13779, "barrelsPerDay": 86711},
+    {"year": 2026, "m3PerDay": 14623, "barrelsPerDay": 92018}
+  ]
+}

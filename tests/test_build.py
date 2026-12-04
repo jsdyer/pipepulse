@@ -108,6 +108,21 @@ class BuildTests(unittest.TestCase):
                     self.assertIn('href="' + item["license"] + '"', page)
                     self.assertIn('href="' + item["isPartOf"]["@id"] + '"', page)
 
+    def test_export_guide_is_linked_and_scopes_its_pipeline_metadata(self):
+        shutil.copytree(ROOT / "common-pages", self.root / "common-pages")
+        build(self.root)
+        site = self.root / "dist"
+        url = "https://coolcode.ca/pipepulse/oil-by-rail/"
+        self.assertIn('href="./oil-by-rail/"', (site / "index.html").read_text())
+        self.assertIn(f"<loc>{url}</loc>", (site / "sitemap.xml").read_text())
+        page = (site / "oil-by-rail/index.html").read_text()
+        self.assertIn(f'rel="canonical" href="{url}"', page)
+        block = re.search(r'<script type="application/ld\+json">(.*?)</script>', page).group(1)
+        for item in json.loads(block)["@graph"]:
+            if item["@type"] == "Dataset":
+                self.assertIn("Keystone", item["name"])
+                self.assertIn(item["distribution"]["contentUrl"], page)
+
     def test_new_file_requires_separate_licence_verification(self):
         item = dataset(dict(url="https://example.org/other.csv", name="Keystone",
                             firstMonth="2019-02", lastMonth="2024-10"))

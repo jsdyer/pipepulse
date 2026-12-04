@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}} · Pipe Pulse</title><meta name="description" content="{{DESCRIPTION}}">
+<link rel="stylesheet" href="../style.css"><script type="module" src="../exports.mjs"></script>{{VISIT_COUNTER}}
+</head>
+<body data-tool-id="{{TOOL_ID}}">
+<header><a class="brand" href="https://coolcode.ca/">CoolCode</a>
+<nav><a href="../">Pipe Pulse</a><a href="#sources">Sources</a><a href="{{SOURCE_URL}}">GitHub</a></nav></header>
+<main class="study exports">
+<h1>How much Canadian oil travels by train?</h1>
+<p class="intro">Trains carry crude oil across the border. In 2025, about two barrels out of every hundred exported by Canada left by rail. Most went through pipelines.</p>{{COMMITMENTS}}
+<p><a href="#barrels">See 100 exported barrels</a> · <a href="#september">Compare rail with Keystone in September <!-- latest-month --></a></p>
+<svg class="symbols" width="0" height="0" aria-hidden="true" focusable="false">
+<defs>
+  <g id="drum"><rect x="2" y="1" width="16" height="21" rx="3"/><path d="M1 7h18M1 16h18" stroke="currentColor" stroke-width="2"/></g>
+  <g id="drum-pipeline" class="pipeline"><use href="#drum"/><path d="M2 8h16M2 15h16" stroke="white" opacity=".45"/></g>
+  <g id="drum-marine" class="marine"><use href="#drum"/><path d="M4 12q3-3 6 0t6 0" stroke="white" stroke-width="1.6" fill="none"/></g>
+  <g id="drum-rail" class="rail"><use href="#drum"/><path d="M6 5v13M14 5v13M5 9h10M5 14h10" stroke="white" stroke-width="1.5"/></g>
+</defs></svg>
+<section id="barrels" class="panel" aria-labelledby="annual-title">
+<p class="eyebrow">Canada · Annual crude oil exports</p>
+<h2 id="annual-title">How did 100 barrels leave Canada?</h2>
+<p>Each barrel represents about 1% of exports that year. The national total changes each year.</p>
+<div id="highlight" hidden role="group" aria-label="Highlight a transport mode">
+  <button type="button" data-mode="all" aria-pressed="true">All</button>
+  <button type="button" data-mode="pipeline" aria-pressed="false">Pipeline</button>
+  <button type="button" data-mode="marine" aria-pressed="false">Ship</button>
+  <button type="button" data-mode="rail" aria-pressed="false">Rail</button>
+</div>
+<p class="reading" role="status" id="reading">Compare 2021 with 2025. Rail’s share fell from 4% to 2%, while the share leaving by ship grew from 7% to 13%.</p>
+<div class="years"><!-- barrels --></div>
+</section>
+<h2>Could the same barrel travel by pipeline and ship?</h2>
+<p>Yes. A pipeline can carry crude to a Canadian port, where a tanker takes it abroad. The chart counts how it leaves Canada. Adding domestic pipeline deliveries to marine exports could count that barrel twice.</p>
+<p>These are selected years from two Canada Energy Regulator (CER) reports. The shares are rounded. A falling share can still mean more barrels if total exports grow. Canada exported about 3.8 million barrels a day in 2021 and 4.3 million in 2025.</p>
+<p><a href="../trans-mountain-deliveries/">Explore deliveries to Westridge, Burnaby and Sumas</a></p>
+<section id="september" class="panel" aria-labelledby="sept-title">
+<p class="eyebrow">September <!-- first-month -->–<!-- latest-month --> · Monthly averages</p>
+<h2 id="sept-title">Can one pipeline crossing carry more than all rail exports?</h2>
+<p>Compare all Canadian crude exports by train with the southbound flow through Keystone at Haskett, Manitoba. Other pipeline crossings are outside this chart. Use the national chart above for market shares.</p>
+<p><strong>Cubic metres per day (m³/day)</strong> · Every bar starts at zero and uses the same scale. Open a month for barrels per day by rail and the original records.</p>
+<!-- months -->
+</section>
+<section id="sources"><h2>Where the numbers come from</h2>
+<p>The national shares and selected September rail figures are fixed examples reviewed on <!-- checked -->. The weekly pipeline check only updates the pipeline records. Open the CER rail table for other months, later releases and revisions. It covers exports and has no breakdown by province or domestic destination.</p>
+<ul><!-- sources --></ul>
+<p>For rail, read the two daily rate columns in each September row. For Keystone, find the same month at the international boundary near Haskett in the saved pipeline edition (captured <!-- snapshot -->). Add the domestic heavy and domestic light export throughput heading south and multiply by 1,000 to get m³/day. Missing or ambiguous components leave a gap. Divide this rate by the national rail rate for the size comparison.</p>
+<p><a href="https://open.canada.ca/data/en/dataset/dc343c43-a592-4a27-8ee7-c77df56afb34">Pipeline dataset and definitions</a> · <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a> · <a href="../export-examples.json">Selected national figures (JSON)</a></p>
+<p>Selections stay in your browser. A link to a month includes its year. Opening a source takes you to the publisher.</p>
+</section></main>
+<footer><a href="../">Compare monthly pipeline deliveries</a>{{ISSUE_LINK}}</footer></body></html>

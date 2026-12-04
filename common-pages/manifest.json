@@ -1,7 +1,12 @@
 [
   {
-    "slug":"trans-mountain-deliveries",
-    "title":"Compare Trans Mountain deliveries by product in September 2026",
-    "description":"See September 2026 Trans Mountain oil and refined-product throughput at Burnaby, Sumas and Westridge, plus the scope of CER's reported system capacity."
+    "slug": "oil-by-rail",
+    "title": "Compare Canadian crude oil exports by pipeline, rail and ship",
+    "description": "See how 100 exported barrels left Canada in 2021, 2024 and 2025. Compare September rail exports with Keystone flows at Haskett from 2019 to 2026."
+  },
+  {
+    "slug": "trans-mountain-deliveries",
+    "title": "Compare Trans Mountain deliveries by product in September 2026",
+    "description": "See September 2026 Trans Mountain oil and refined-product throughput at Burnaby, Sumas and Westridge, plus the scope of CER's reported system capacity."
   }
 ]
