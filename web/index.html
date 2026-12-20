@@ -1,22 +1,44 @@
 <!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Canadian oil exports by rail, pipeline flows and capacity · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}</head>
-<body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#compare">Skip to comparison</a>
-<header><a class="brand" href="https://coolcode.ca/">CoolCode</a><nav><a href="#sources">Sources</a><a href="{{SOURCE_URL}}">GitHub</a></nav></header>
-<main><div class="hero"><h1>{{TITLE}}</h1><p class="intro">Explore how Canadian crude leaves the country, or compare monthly deliveries and capacity on Trans Mountain and Keystone.</p>{{COMMITMENTS}}</div>
-<!-- rail-teaser -->
+<body class="station" data-tool-id="{{TOOL_ID}}"><a class="skip" href="#compare">Skip to comparison</a>
+<header><a class="brand" href="https://coolcode.ca/">CoolCode</a><nav><a href="./oil-by-rail/">Oil by rail</a><a href="#sources">Sources</a><a href="{{SOURCE_URL}}">GitHub</a></nav></header>
+<main><div class="hero"><h1>{{TITLE}}</h1><p class="intro"><a href="#compare">Compare monthly oil flows and capacity</a> at Trans Mountain and Keystone reporting points.</p></div>
+{{COMMITMENTS}}
 <section id="compare" aria-labelledby="compare-title"><div class="heading"><h2 id="compare-title">Compare two reporting points</h2><p id="edition">Monthly CER data</p></div>
+<div class="intake">
 <form id="filters"><div class="points">
-<label for="left"><span class="swatch a"></span>First point<select id="left"></select></label>
-<label for="right"><span class="swatch b"></span>Second point<select id="right"></select></label>
-</div><div class="filters"><label>Product<select id="product"></select></label><label>From<input id="from" type="month" required></label><label>Through<input id="to" type="month" required></label><button type="submit">Compare</button></div></form>
+<label for="left"><span class="swatch a">A</span>First point<select id="left"></select></label>
+<label for="right"><span class="swatch b">B</span>Second point<select id="right"></select></label>
+</div><div class="filters"><label>Product<select id="product"></select></label><label>From<input id="from" type="month" required></label><label>Through<input id="to" type="month" required></label><button type="submit">Compare</button></div>
+<div class="shortcuts" role="group" aria-label="Quick date ranges">
+  <button type="button" data-length="12">Latest 12 months</button>
+  <button type="button" data-length="60">Latest 5 years</button>
+  <button type="button" data-length="0">All months</button>
+</div></form>
+<!-- rail-teaser -->
+</div>
 <p id="status" role="status">Opening the retained CSV snapshot…</p>
 <noscript><p>The interactive filters require JavaScript. The <a href="./trans-mountain-deliveries/">September 2026 Trans Mountain comparison</a> includes the figures and sources in plain HTML.</p></noscript>
-<div id="result" hidden><div class="cards" id="cards"></div>
+<div id="result" hidden>
+<div class="instrument">
+<div class="trend">
 <div class="heading"><h3>Monthly throughput</h3><span id="chart-range"></span></div>
-<div id="chart" class="chart"></div><p class="hint">Bar lengths compare monthly average rates across both points in the displayed chart. An em dash marks an unreported figure.</p>
+<div class="chart-key"><span>Month</span><span>Flow in thousand m³/day</span><strong>A</strong><strong>B</strong></div>
+<div id="chart" class="chart" role="group" aria-label="Choose a month to inspect"></div>
+<p class="hint">Pick a row to inspect that month. Both bars use the same scale within this chart. A dash means the figure is unavailable.</p>
+</div>
+<div class="readings" id="reader">
+  <div class="position">
+    <button type="button" id="earlier" aria-label="Previous month">←</button>
+    <select id="inspect" aria-label="Month to inspect"></select>
+    <button type="button" id="later" aria-label="Next month">→</button>
+  </div>
+  <div class="cards" id="cards" aria-live="polite"></div>
+  <div class="reading-links"><a id="show-rows">Show month in table ↓</a><a id="share">Open a link to these filters</a></div>
+</div></div>
 <div class="heading"><h3>Source comparison by month</h3><button id="download" type="button">Download filtered rows</button></div>
 <p id="table-intro"></p><div class="table-scroll" tabindex="0" aria-label="Monthly comparison table"><table><thead><tr><th>Month</th><th>Reporting point</th><th>Throughput</th><th>Available capacity</th><th>Utilization</th><th>Calculation basis</th></tr></thead><tbody id="records"></tbody></table></div>
-<p><a id="share">Open a link to these filters</a></p></div>
+<p><a href="#reader">Back to month controls ↑</a></p></div>
 </section><section class="info" id="sources"><div><h2>Reading the figures</h2><p>Rates are monthly averages in thousands of cubic metres per day. Product figures may be zero or absent. An absent row stays blank.</p><p>For all products, a reported total takes precedence. Otherwise we sum the complete set of configured product rows for the same point, direction and trade. We only calculate utilization where a point-wide flow and a positive, point-wide available capacity refer to the same scope.</p><!-- common-use-links --></div>
 <div><h2>Source editions</h2><label for="capture">Retained snapshot<select id="capture"></select></label><p id="checked"></p><p><a href="https://open.canada.ca/data/en/dataset/dc343c43-a592-4a27-8ee7-c77df56afb34">Canada Energy Regulator throughput and capacity data</a> · <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a></p><ul id="source-files"><!-- latest-source-files --></ul><p>Filters run in your browser on saved CSV data. A link you choose to share contains the selected filters. No live request is sent to the regulator when you compare records.</p></div></section></main>
 <footer><a href="https://coolcode.ca/">CoolCode.ca</a>{{ISSUE_LINK}}</footer></body></html>

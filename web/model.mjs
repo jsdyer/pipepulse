@@ -81,3 +81,11 @@ export function exportCSV(rows) {
   };
   return [header,...rows.map(row=>fields.map(f=>row[f]))].map(line=>line.map(cell).join(',')).join('\r\n');
 }
+
+// Anchor blocks to the end of the interval to preserve the original latest-year view.
+export function chartMonths(months, selected) {
+  const i = months.indexOf(selected);
+  if (i < 0) return [];
+  const end = months.length - 12 * Math.floor((months.length - 1 - i) / 12);
+  return months.slice(Math.max(end - 12, 0), end);
+}

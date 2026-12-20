@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {catalogue,measure,filteredRows,exportCSV,monthRange} from '../web/model.mjs';
+import {catalogue,measure,filteredRows,exportCSV,monthRange,chartMonths} from '../web/model.mjs';
 const index=JSON.parse(readFileSync(new URL('../web/data/index.json',import.meta.url)));
 const data=catalogue(JSON.parse(gunzipSync(readFileSync(new URL('../web/data/'+index.captures[0].file,import.meta.url)))));
 // Fixed examples exercise the calculation even if CER later revises a historic month.
@@ -50,4 +50,12 @@ test('new point uses its capture settings; unequal direction and trade rows prec
   base.months.get('2010-01')[1].trade='export';
   assert.equal(measure(base,'2010-01').flow,5);
   assert.equal(measure(base,'2010-01').utilization,null);
+});
+
+test('chart windows count back from the last month and retain a partial first window',()=>{
+  const range=monthRange('2024-01','2025-02');
+  assert.deepEqual(chartMonths(range,'2024-01'),['2024-01','2024-02']);
+  assert.deepEqual(chartMonths(range,'2024-03'),range.slice(-12));
+  assert.deepEqual(chartMonths(range,'2025-02'),range.slice(-12));
+  assert.deepEqual(chartMonths(range,'2023-12'),[]);
 });

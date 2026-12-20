@@ -40,6 +40,22 @@ def main():
                 page.goto(base)
                 expect(page.locator("#records tr").first).to_be_visible()
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                page.locator('[data-length="60"]').click()
+                expect(page.locator('#inspect option')).to_have_count(60)
+                first_month=page.locator('#inspect').select_option(index=0)[0]
+                expect(page.locator('#earlier')).to_be_disabled()
+                expect(page.locator('#records tr.inspected')).to_have_count(2)
+                page.locator('#later').click()
+                expect(page.locator('#inspect')).not_to_have_value(first_month)
+                page.locator('#chart button').first.click()
+                share=page.locator('#share').get_attribute('href')
+                assert 'month='+first_month in share
+                page.goto(base+share[2:])
+                expect(page.locator('#inspect')).to_have_value(first_month)
+                page.locator('#show-rows').click()
+                assert page.url.endswith('#rows-'+first_month)
+                page.goto(base)
+                expect(page.locator("#records tr").first).to_be_visible()
                 for field,value in [("left","trans-mountain:Sumas"),("right","trans-mountain:Westridge"),("product","refined petroleum products")]:
                     page.locator("#"+field).select_option(value)
                 for id in ["from","to"]:
